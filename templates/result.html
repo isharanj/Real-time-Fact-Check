@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumor Detection Result</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+  <style>
+    body {
+      background: linear-gradient(to right, #1e3c72, #2a5298);
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    .container {
+      margin-top: 50px;
+      padding: 30px;
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 10px;
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+      width: 85%;
+      max-width: 1100px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .result-box {
+      margin: 20px 0;
+      padding: 20px;
+      border-radius: 10px;
+      background: #333;
+      text-align: left;
+    }
+    .result-box h3,
+    .result-box h2 {
+      text-align: center;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .metric-item {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .metric-label {
+      font-size: 0.9rem;
+      opacity: 0.85;
+    }
+    .metric-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .evidence-item {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .evidence-meta {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-top: 8px;
+    }
+    a.evidence-link {
+      color: #9fd6ff;
+      text-decoration: none;
+      word-break: break-all;
+    }
+    a.evidence-link:hover {
+      text-decoration: underline;
+    }
+    .btn-home {
+      background-color: #ff5722;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      font-size: 18px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-home:hover {
+      background-color: #e64a19;
+    }
+    .text-muted-light {
+      color: #c9d6e2;
+    }
+    @media (max-width: 768px) {
+      .container {
+        width: 94%;
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📢 Rumor Detection Results</h1>
+    <div class="result-box">
+      <h3>Your Input:</h3>
+      <p>{{ input_text }}</p>
+    </div>
+    <div class="result-box">
+      <h3>📊 Decision Metrics</h3>
+      {% if metrics %}
+      <div class="metric-grid">
+        <div class="metric-item">
+          <div class="metric-label">Final truth score</div>
+          <div class="metric-value">{{ metrics.final_truth_score }}%</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-label">Final rumor score</div>
+          <div class="metric-value">{{ metrics.final_rumor_score }}%</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-label">Fusion confidence</div>
+          <div class="metric-value">{{ metrics.fusion_confidence }}%</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-label">Model rumor probability</div>
+          <div class="metric-value">{{ metrics.model_rumor_probability }}%</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-label">Fact-check false probability</div>
+          <div class="metric-value">
+            {% if metrics.fact_false_probability is not none %}
+              {{ metrics.fact_false_probability }}%
+            {% else %}
+              N/A
+            {% endif %}
+          </div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-label">Web evidence rumor probability</div>
+          <div class="metric-value">
+            {% if metrics.web_rumor_probability is not none %}
+              {{ metrics.web_rumor_probability }}%
+            {% else %}
+              N/A
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <p>No metrics available.</p>
+      {% endif %}
+    </div>
+    <div class="result-box">
+      <h3>🔎 Fact Check Evidence</h3>
+      {% if not fact_check_enabled %}
+      <p class="text-muted-light">
+        Google Fact Check API key not configured. Set GOOGLE_FACT_CHECK_API_KEY to enable verified claim retrieval.
+      </p>
+      {% elif fact_check_results %}
+        {% for fact in fact_check_results %}
+        <div class="evidence-item">
+          <div><strong>Claim:</strong> {{ fact.text }}</div>
+          <div><strong>Claimant:</strong> {{ fact.claimant }}</div>
+          <div><strong>Rating:</strong> {{ fact.rating }}</div>
+          <div><strong>Publisher:</strong> {{ fact.source }}</div>
+          <div class="evidence-meta">
+            Relevance score: {{ (fact.relevance * 100) | round(2) }}%
+          </div>
+          <div class="evidence-meta">
+            Match score: {{ (fact.match_score * 100) | round(2) }}%
+          </div>
+          {% if fact.url %}
+          <div class="evidence-meta">
+            <a href="{{ fact.url }}" class="evidence-link" target="_blank" rel="noopener noreferrer">{{ fact.url }}</a>
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      {% else %}
+      <p>No relevant fact-check claims were found.</p>
+      {% endif %}
+    </div>
+    <div class="result-box">
+      <h3>🌐 Web Search + AI Evidence</h3>
+      {% if web_evidence %}
+        {% for item in web_evidence %}
+        <div class="evidence-item">
+          <div><strong>{{ item.title }}</strong></div>
+          <div>{{ item.snippet }}</div>
+          <div class="evidence-meta">
+            Relevance: {{ (item.relevance * 100) | round(2) }}% |
+            AI rumor probability: {{ (item.ai_rumor_probability * 100) | round(2) }}%
+          </div>
+          {% if item.url %}
+          <div class="evidence-meta">
+            <a href="{{ item.url }}" class="evidence-link" target="_blank" rel="noopener noreferrer">{{ item.url }}</a>
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      {% else %}
+      <p>No relevant web evidence was found for this query.</p>
+      {% endif %}
+    </div>
+    <div class="result-box">
+      <h2>🛑 Final Prediction: {{ final_decision }}</h2>
+    </div>
+    <a href="/" class="btn-home">🔄 Try Another</a>
+  </div>
+</body>
+</html>

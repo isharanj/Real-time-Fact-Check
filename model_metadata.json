@@ -1,0 +1,50 @@
+{
+  "trained_at_utc": "2026-04-18T20:59:57.375399+00:00",
+  "model_type": "LogisticRegression",
+  "feature_mode": "topic_agnostic_clean_text",
+  "decision_threshold": 0.29000000000000004,
+  "dataset_rows": 62443,
+  "class_distribution": {
+    "0": 48619,
+    "1": 13824
+  },
+  "selected_config": {
+    "name": "word12_30k_none_c1",
+    "vectorizer": {
+      "max_features": 30000,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "max_df": 0.98,
+      "sublinear_tf": true
+    },
+    "class_weight": null,
+    "C": 1.0
+  },
+  "validation_metrics": {
+    "threshold": 0.29,
+    "objective": 0.638333,
+    "accuracy": 0.785428,
+    "macro_f1": 0.678013,
+    "rumor_precision": 0.517131,
+    "rumor_recall": 0.46927,
+    "rumor_f1": 0.492039,
+    "true_precision": 0.852906,
+    "true_recall": 0.87536,
+    "true_f1": 0.863987
+  },
+  "test_metrics": {
+    "threshold": 0.29,
+    "objective": 0.632175,
+    "accuracy": 0.781568,
+    "macro_f1": 0.672512,
+    "rumor_precision": 0.50735,
+    "rumor_recall": 0.461844,
+    "rumor_f1": 0.483529,
+    "true_precision": 0.850782,
+    "true_recall": 0.87248,
+    "true_f1": 0.861495
+  }
+}
